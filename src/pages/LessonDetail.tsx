@@ -162,6 +162,16 @@ export function LessonDetail({
             {activityError && <p className="admin-message error" role="alert">{activityError}</p>}
           </section>
 
+          {typeof bodyHtml === 'string' && bodyHtml.length > 0 && (
+            <section
+              className="reader-card legacy-content"
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(bodyHtml) }}
+            />
+          )}
+          {typeof bodyText === 'string' && bodyText.length > 0 && (
+            <section className="reader-card legacy-text"><p>{bodyText}</p></section>
+          )}
+
           {Array.isArray(rawQuiz) && questions.length > 0 && (
             <QuizPlayer
               key={lesson.id}
@@ -201,16 +211,6 @@ export function LessonDetail({
                 ))}
               </div>
             </section>
-          )}
-
-          {!Array.isArray(rawQuiz) && typeof bodyHtml === 'string' && bodyHtml.length > 0 && (
-            <section
-              className="reader-card legacy-content"
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(bodyHtml) }}
-            />
-          )}
-          {!Array.isArray(rawQuiz) && typeof bodyText === 'string' && bodyText.length > 0 && (
-            <section className="reader-card legacy-text"><p>{bodyText}</p></section>
           )}
           {lesson.children.length === 0 && !Array.isArray(rawQuiz) && !bodyHtml && !bodyText && (
             <section className="reader-card"><p>Lesson content has not been added yet.</p></section>
