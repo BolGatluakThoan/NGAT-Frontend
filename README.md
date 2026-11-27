@@ -21,8 +21,18 @@ npm run build
 
 The static site output is written to `dist/`.
 
-For a Render Static Site, use `npm install && npm run build` as the build command
-and `dist` as the publish directory. Set `VITE_API_BASE_URL` in the site’s
-environment settings and add the deployed frontend origin to the backend’s
-`CORS_ORIGINS` setting. Configure a rewrite from `/*` to `/index.html` for
-client-side routes.
+## Deploy on Vercel
+
+Import this repository in Vercel and use the Vite defaults:
+
+- Root directory: `./`
+- Build command: `npm run build`
+- Output directory: `dist`
+
+`vercel.json` proxies `/api/v1/*` to the Render API and rewrites app routes to
+`index.html`. The client can keep its default relative API URL, so no
+`VITE_API_BASE_URL` variable is needed.
+
+After the first deployment, add the Vercel production origin (for example,
+`https://your-project.vercel.app`) to the backend's `CORS_ORIGINS`, preserving
+any existing origins, then redeploy the backend.
