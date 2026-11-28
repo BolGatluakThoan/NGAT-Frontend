@@ -1,6 +1,6 @@
 import { requestJson } from './http'
 import type { QuizKind } from './quiz'
-import { cacheOfflineImages, getOfflineContent, saveOfflineContent } from './offline'
+import { cacheOfflineImages, getOfflineContent, getOfflineProfile, saveOfflineContent } from './offline'
 
 export type ContentSubject = {
   id: string
@@ -116,7 +116,9 @@ export async function syncPublishedContent(signal?: AbortSignal) {
     const bundle = await requestJson<ContentOfflineBundle>('/content/offline-bundle', { signal: controller.signal })
     if (!bundle) throw new Error('The API returned no offline content.')
     await saveOfflineContent(bundle)
-    const { failedCount, authorizationFailed } = await cacheOfflineImages(bundle, controller.signal)
+    const offlineProfile = await getOfflineProfile()
+    const additionalImageReferences = offlineProfile?.avatarUrl ? [offlineProfile.avatarUrl] : []
+    const { failedCount, authorizationFailed } = await cacheOfflineImages(bundle, controller.signal, additionalImageReferences)
     return {
       syncedAt: bundle.syncedAt,
       failedImages: failedCount,

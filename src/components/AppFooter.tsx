@@ -10,6 +10,9 @@ export function AppFooter() {
     showContactsOnLogin: false,
     showContactsOnContactPage: false,
     showContactPageLinkOnLogin: false,
+    showAboutPageLinkOnLogin: true,
+    showAboutPageLinkInFooter: true,
+    showContactPageLinkInFooter: true,
     showContactFormOnLogin: false,
     showContactFormOnContactPage: false,
   })
@@ -33,8 +36,8 @@ export function AppFooter() {
         <span>&copy; {new Date().getFullYear()} NGAT Master Guide. All rights reserved.</span>
       </div>
       <SupportContacts contacts={settings.contacts} />
-      <Link to="/about">About</Link>
-      <Link to="/contact">Contact</Link>
+      {settings.showAboutPageLinkInFooter && <Link to="/about">About</Link>}
+      {settings.showContactPageLinkInFooter && <Link to="/contact">Contact</Link>}
     </footer>
   )
 }

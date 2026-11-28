@@ -32,6 +32,9 @@ export function AuthPage({ onAuthenticated, sessionNotice }: AuthPageProps) {
     showContactsOnLogin: false,
     showContactsOnContactPage: false,
     showContactPageLinkOnLogin: false,
+    showAboutPageLinkOnLogin: true,
+    showAboutPageLinkInFooter: true,
+    showContactPageLinkInFooter: true,
     showContactFormOnLogin: false,
     showContactFormOnContactPage: false,
   })
@@ -205,7 +208,7 @@ export function AuthPage({ onAuthenticated, sessionNotice }: AuthPageProps) {
         )}
       </section>
       <footer className="auth-page-footer">
-        <Link to="/about">About NGAT</Link>
+        {(mode !== 'login' || contactSettings.showAboutPageLinkOnLogin) && <Link to="/about">About NGAT</Link>}
         {branding.footerCredit.trim() && <span>{branding.footerCredit}</span>}
         <span>&copy; {new Date().getFullYear()} NGAT Master Guide. All rights reserved.</span>
       </footer>

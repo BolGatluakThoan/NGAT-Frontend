@@ -1,6 +1,8 @@
 import { Capacitor } from '@capacitor/core'
 import type { SQLiteDBConnection } from '@capacitor-community/sqlite'
 import type { ContentOfflineBundle } from './content'
+import { apiUrl } from './http'
+import { resolveImageUrl } from './images'
 
 const databaseName = 'ngat-offline'
 const databaseVersion = 1
@@ -18,6 +20,7 @@ type StoredRecord<T> = {
 export type OfflineProfile = {
   id: string
   displayName: string
+  avatarUrl?: string | null
   accessStatus?: 'free' | 'pending_payment' | 'paid' | 'expired'
   accessExpiresAt?: string | null
 }
@@ -302,22 +305,52 @@ function imageReferences(bundle: ContentOfflineBundle) {
   return references
 }
 
-export async function cacheOfflineImages(bundle: ContentOfflineBundle, signal?: AbortSignal) {
-  if (!('caches' in window)) {
-    return { failedCount: imageReferences(bundle).size, authorizationFailed: false }
+export async function loadOfflineImageResponse(url: string, signal?: AbortSignal) {
+  const request = new Request(url, { credentials: 'include' })
+  const cache = 'caches' in window ? await window.caches.open(assetCacheName) : undefined
+  const cachedResponse = await cache?.match(request, { ignoreVary: true })
+
+  if (!navigator.onLine) {
+    if (cachedResponse) return cachedResponse
+    throw new Error('This image is not available offline. Connect and sync to download it.')
   }
 
-  const references = imageReferences(bundle)
+  try {
+    const response = await fetch(request, { signal })
+    if (!response.ok) throw new Error(`Image request failed (${response.status}).`)
+    await cache?.put(request, response.clone())
+    return response
+  } catch (error) {
+    if (signal?.aborted) throw error
+    if (cachedResponse) return cachedResponse
+    throw error
+  }
+}
+
+export async function cacheOfflineImages(
+  bundle: ContentOfflineBundle,
+  signal?: AbortSignal,
+  additionalReferences: string[] = [],
+) {
+  const references = new Set([...imageReferences(bundle), ...additionalReferences])
+  if (!('caches' in window)) {
+    return { failedCount: references.size, authorizationFailed: false }
+  }
+
   const cache = await window.caches.open(assetCacheName)
   const urls = new Set<string>()
   let failedCount = 0
   let authorizationFailed = false
+  const apiOrigin = new URL(apiUrl('/'), window.location.href).origin
 
   for (const reference of references) {
     try {
-      const url = new URL(reference, window.location.origin)
-      if (url.origin === window.location.origin && (url.protocol === 'http:' || url.protocol === 'https:')) {
+      const url = new URL(resolveImageUrl(reference), window.location.href)
+      if ((url.origin === window.location.origin || url.origin === apiOrigin)
+        && (url.protocol === 'http:' || url.protocol === 'https:')) {
         urls.add(url.href)
+      } else {
+        failedCount += 1
       }
     } catch {
       failedCount += 1

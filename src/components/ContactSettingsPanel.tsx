@@ -26,6 +26,9 @@ export function ContactSettingsPanel() {
     showContactsOnLogin: false,
     showContactsOnContactPage: false,
     showContactPageLinkOnLogin: false,
+    showAboutPageLinkOnLogin: true,
+    showAboutPageLinkInFooter: true,
+    showContactPageLinkInFooter: true,
     showContactFormOnLogin: false,
     showContactFormOnContactPage: false,
   })
@@ -90,7 +93,7 @@ export function ContactSettingsPanel() {
 
   return (
     <form className="contact-settings-panel" onSubmit={submit}>
-      <div className="section-heading"><div><h2>Contact page and footer</h2><p>Visibility options are independent. Save your changes to apply them.</p></div></div>
+      <div className="section-heading"><div><h2>Contact details and page links</h2><p>Choose where contacts, forms, and About or Contact links appear. Save your changes to apply them.</p></div></div>
       <label className="admin-checkbox">
         <input id="show-contacts-on-login" name="showContactsOnLogin" type="checkbox" checked={settings.showContactsOnLogin} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, showContactsOnLogin: event.target.checked }))} />
         <span>Show selected contacts on the sign-in page</span>
@@ -102,6 +105,18 @@ export function ContactSettingsPanel() {
       <label className="admin-checkbox">
         <input id="show-contact-page-link-on-login" name="showContactPageLinkOnLogin" type="checkbox" checked={settings.showContactPageLinkOnLogin} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, showContactPageLinkOnLogin: event.target.checked }))} />
         <span>Show the Contact page link on the sign-in page</span>
+      </label>
+      <label className="admin-checkbox">
+        <input id="show-about-page-link-on-login" name="showAboutPageLinkOnLogin" type="checkbox" checked={settings.showAboutPageLinkOnLogin} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, showAboutPageLinkOnLogin: event.target.checked }))} />
+        <span>Show the About page link on the sign-in page</span>
+      </label>
+      <label className="admin-checkbox">
+        <input id="show-about-page-link-in-footer" name="showAboutPageLinkInFooter" type="checkbox" checked={settings.showAboutPageLinkInFooter} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, showAboutPageLinkInFooter: event.target.checked }))} />
+        <span>Show the About page link in the signed-in app footer</span>
+      </label>
+      <label className="admin-checkbox">
+        <input id="show-contact-page-link-in-footer" name="showContactPageLinkInFooter" type="checkbox" checked={settings.showContactPageLinkInFooter} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, showContactPageLinkInFooter: event.target.checked }))} />
+        <span>Show the Contact page link in the signed-in app footer</span>
       </label>
       <label className="admin-checkbox">
         <input id="show-contact-form-on-login" name="showContactFormOnLogin" type="checkbox" checked={settings.showContactFormOnLogin} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, showContactFormOnLogin: event.target.checked }))} />

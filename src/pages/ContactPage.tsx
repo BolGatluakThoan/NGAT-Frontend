@@ -10,6 +10,9 @@ export function ContactPage() {
     showContactsOnLogin: false,
     showContactsOnContactPage: false,
     showContactPageLinkOnLogin: false,
+    showAboutPageLinkOnLogin: true,
+    showAboutPageLinkInFooter: true,
+    showContactPageLinkInFooter: true,
     showContactFormOnLogin: false,
     showContactFormOnContactPage: false,
   })

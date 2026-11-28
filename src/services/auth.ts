@@ -28,6 +28,7 @@ async function rememberOfflineUser(user: AuthUser) {
     await saveOfflineProfile({
       id: user.id,
       displayName: user.displayName,
+      avatarUrl: user.avatarUrl,
       accessStatus: user.accessStatus,
       accessExpiresAt: user.accessExpiresAt,
     })
@@ -64,7 +65,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
             ...profile,
             email: null,
             phone: null,
-            avatarUrl: null,
+            avatarUrl: profile.avatarUrl ?? null,
             role: 'student',
             accessStatus: profile.accessStatus === 'paid'
               && profile.accessExpiresAt

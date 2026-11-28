@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Check, Edit3, Plus, Power, Save, Trash2, UserRound, X } from 'lucide-react'
+import { Check, Edit3, Eye, EyeOff, Plus, Power, Save, Trash2, UserRound, X } from 'lucide-react'
 import { ApiRequestError } from '../services/http'
 import { createAdminUser, deleteAdminUser, getAdminUsers, setAdminUserActive, updateAdminUser, type AdminUser } from '../services/admin'
 
@@ -9,6 +9,7 @@ export function UserAdminPanel({ currentUserId }: { currentUserId: string }) {
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [newUserRole, setNewUserRole] = useState<'student' | 'admin' | 'payment_reviewer'>('student')
   const [editingUserId, setEditingUserId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -63,6 +64,7 @@ export function UserAdminPanel({ currentUserId }: { currentUserId: string }) {
       setEmail('')
       setPhone('')
       setPassword('')
+      setShowPassword(false)
       setNewUserRole('student')
       setEditingUserId(null)
     } catch (saveError) {
@@ -78,6 +80,7 @@ export function UserAdminPanel({ currentUserId }: { currentUserId: string }) {
     setEmail(user.email ?? '')
     setPhone(user.phone ?? '')
     setPassword('')
+    setShowPassword(false)
     setNewUserRole(user.role)
     setError('')
     setNotice('')
@@ -89,6 +92,7 @@ export function UserAdminPanel({ currentUserId }: { currentUserId: string }) {
     setEmail('')
     setPhone('')
     setPassword('')
+    setShowPassword(false)
     setError('')
     setNotice('')
   }
@@ -132,11 +136,11 @@ export function UserAdminPanel({ currentUserId }: { currentUserId: string }) {
         <div className="admin-form-heading"><div className="admin-form-icon">{editingUserId ? <Edit3 size={18} /> : <Plus size={18} />}</div><div><h2>{editingUserId ? 'Edit account' : 'Add account'}</h2>        <p>{editingUserId ? 'Update profile details, access role, or reset the password' : 'Create an administrator, payment reviewer, or student account'}</p></div></div>
         <label className="auth-label" htmlFor="new-user-name">Full name</label>
         <input id="new-user-name" className="auth-input" required maxLength={100} value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
-        <label className="auth-label" htmlFor="new-user-email">Email address <span>(optional)</span></label>
+        <label className="auth-label" htmlFor="new-user-email">Email address</label>
         <input id="new-user-email" className="auth-input" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
-        <label className="auth-label" htmlFor="new-user-phone">Phone number <span>(optional)</span></label>
+        <label className="auth-label" htmlFor="new-user-phone">Phone number</label>
         <input id="new-user-phone" className="auth-input" type="tel" placeholder="+251..." value={phone} onChange={(event) => setPhone(event.target.value)} />
-        <p className="auth-field-hint">At least one contact method is required.</p>
+        <p className="auth-field-hint">At least one contact method is required. Include your country code in the phone number.</p>
         <label className="auth-label" htmlFor="new-user-role">Account role</label>
         <select id="new-user-role" name="newUserRole" className="auth-input" disabled={editingUserId === currentUserId} value={newUserRole} onChange={(event) => setNewUserRole(event.target.value as 'student' | 'admin' | 'payment_reviewer')}>
           <option value="student">Ordinary user (Student)</option>
@@ -145,7 +149,13 @@ export function UserAdminPanel({ currentUserId }: { currentUserId: string }) {
         </select>
         {editingUserId === currentUserId && <p className="auth-field-hint">You cannot change your own account role.</p>}
         <label className="auth-label" htmlFor="new-user-password">{editingUserId ? 'New temporary password (optional)' : 'Temporary password'}</label>
-        <input id="new-user-password" className="auth-input" type="password" required={!editingUserId} minLength={6} maxLength={72} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+        <div className="password-input-wrap">
+          <input id="new-user-password" className="auth-input" type={showPassword ? 'text' : 'password'} required={!editingUserId} minLength={6} maxLength={72} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          <button className="password-toggle" type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>
+            {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+          </button>
+        </div>
+        {!editingUserId && <p className="auth-field-hint">Use at least 6 characters.</p>}
         {editingUserId && <p className="auth-field-hint">Leave blank to keep the current password. Resetting it signs the user out on all devices.</p>}
         {error && <div className="admin-message error" role="alert">{error}</div>}
         {notice && <div className="admin-message success" role="status"><Check size={15} />{notice}</div>}

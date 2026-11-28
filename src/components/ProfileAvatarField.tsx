@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ImagePlus, Upload } from 'lucide-react'
+import { ContentImage } from './ContentImage'
 import { isSafeImageUrl } from '../services/images'
 import { uploadProfileAvatar } from '../services/auth'
 
@@ -69,7 +70,7 @@ export function ProfileAvatarField({ imageUrl, onImageUrlChange, onUploaded }: P
       {error && <p className="admin-image-message" role="alert">{error}</p>}
       {hasValidImage && (previewError
         ? <p className="admin-image-message" role="alert">The image preview could not be loaded. Check the link or upload another image.</p>
-        : <img className="profile-avatar-preview" src={imageUrl.trim()} alt="Profile picture preview" onError={() => setPreviewError(true)} />)}
+        : <ContentImage className="profile-avatar-preview" src={imageUrl} alt="Profile picture preview" onError={() => setPreviewError(true)} />)}
       {!imageUrl.trim() && <p className="admin-image-hint"><ImagePlus size={14} /> Add an image link or upload JPEG, PNG, WebP, or GIF (up to 5 MB).</p>}
     </fieldset>
   )

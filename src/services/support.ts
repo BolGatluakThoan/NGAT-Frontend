@@ -16,6 +16,9 @@ export type ContactSettings = {
   showContactsOnLogin: boolean
   showContactsOnContactPage: boolean
   showContactPageLinkOnLogin: boolean
+  showAboutPageLinkOnLogin: boolean
+  showAboutPageLinkInFooter: boolean
+  showContactPageLinkInFooter: boolean
   showContactFormOnLogin: boolean
   showContactFormOnContactPage: boolean
 }
@@ -25,6 +28,9 @@ const emptySettings: ContactSettings = {
   showContactsOnLogin: false,
   showContactsOnContactPage: false,
   showContactPageLinkOnLogin: false,
+  showAboutPageLinkOnLogin: true,
+  showAboutPageLinkInFooter: true,
+  showContactPageLinkInFooter: true,
   showContactFormOnLogin: false,
   showContactFormOnContactPage: false,
 }
@@ -54,6 +60,9 @@ function parseSettings(value: unknown): ContactSettings {
     showContactsOnLogin: config.showContactsOnLogin === true,
     showContactsOnContactPage: config.showContactsOnContactPage === true,
     showContactPageLinkOnLogin: config.showContactPageLinkOnLogin === true,
+    showAboutPageLinkOnLogin: config.showAboutPageLinkOnLogin !== false,
+    showAboutPageLinkInFooter: config.showAboutPageLinkInFooter !== false,
+    showContactPageLinkInFooter: config.showContactPageLinkInFooter !== false,
     showContactFormOnLogin: config.showContactFormOnLogin === true,
     showContactFormOnContactPage: config.showContactFormOnContactPage === true,
   }

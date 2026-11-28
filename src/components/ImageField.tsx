@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ImagePlus, Upload } from 'lucide-react'
+import { ContentImage } from './ContentImage'
 import { isSafeImageUrl } from '../services/images'
 import { uploadAdminImage } from '../services/admin'
 
@@ -94,9 +95,9 @@ export function ImageField({
         previewError ? (
           <p className="admin-image-message" role="alert">The image preview could not be loaded. Check the link or upload another image.</p>
         ) : (
-          <img
+          <ContentImage
             className="admin-image-preview"
-            src={imageUrl.trim()}
+            src={imageUrl}
             alt={imageAlt.trim() || 'Image preview'}
             onError={() => setPreviewError(true)}
           />

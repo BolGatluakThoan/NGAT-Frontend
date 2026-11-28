@@ -563,8 +563,8 @@ button { cursor: pointer; }
 @media (max-width: 520px) {
   .topbar-actions { gap: 2px; }
   .topbar-actions .notification { display: none; }
-  .sync-now-button { width: 36px; padding: 0; }
-  .sync-now-button span { display: none; }
+  .sync-now-button { width: auto; padding: 0 8px; }
+  .sync-now-button span { display: inline; }
   .search { flex: 1; width: auto; }
   .search input { min-width: 0; }
   .welcome-row { display: block; }
