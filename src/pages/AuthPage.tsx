@@ -29,10 +29,18 @@ export function AuthPage({ onAuthenticated, sessionNotice }: AuthPageProps) {
   const [submitting, setSubmitting] = useState(false)
   const [contactSettings, setContactSettings] = useState<ContactSettings>({
     contacts: [],
+    allowGuestCourseAccess: false,
+    telegramAgentEnabled: false,
+    telegramAgentUsername: '',
+    telegramAgentInstructions: '',
+    telegramAgentUseGeneralKnowledge: true,
+    telegramAgentHandoffEnabled: true,
     showContactsOnLogin: false,
     showContactsOnContactPage: false,
     showContactPageLinkOnLogin: false,
+    showContactPageLinkOnRegistration: false,
     showAboutPageLinkOnLogin: true,
+    showAboutPageLinkOnRegistration: true,
     showAboutPageLinkInFooter: true,
     showContactPageLinkInFooter: true,
     showContactFormOnLogin: false,
@@ -104,6 +112,13 @@ export function AuthPage({ onAuthenticated, sessionNotice }: AuthPageProps) {
     setShowPassword(false)
     setShowConfirmPassword(false)
   }
+
+  const showContactPageLink = mode === 'login'
+    ? contactSettings.showContactPageLinkOnLogin
+    : contactSettings.showContactPageLinkOnRegistration
+  const showAboutPageLink = mode === 'login'
+    ? contactSettings.showAboutPageLinkOnLogin
+    : contactSettings.showAboutPageLinkOnRegistration
 
   return (
     <main className="auth-page">
@@ -203,12 +218,12 @@ export function AuthPage({ onAuthenticated, sessionNotice }: AuthPageProps) {
             <ContactMessageForm />
           </section>
         )}
-        {mode === 'login' && contactSettings.showContactPageLinkOnLogin && (
+        {showContactPageLink && (
           <Link className="auth-contact-link" to="/contact">Contact NGAT</Link>
         )}
       </section>
       <footer className="auth-page-footer">
-        {(mode !== 'login' || contactSettings.showAboutPageLinkOnLogin) && <Link to="/about">About NGAT</Link>}
+        {showAboutPageLink && <Link to="/about">About NGAT</Link>}
         {branding.footerCredit.trim() && <span>{branding.footerCredit}</span>}
         <span>&copy; {new Date().getFullYear()} NGAT Master Guide. All rights reserved.</span>
       </footer>

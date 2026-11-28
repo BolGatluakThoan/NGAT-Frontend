@@ -14,9 +14,11 @@ import type { StudentLessonActivity } from '../services/offline'
 export function LessonDetail({
   userId,
   role,
+  readOnly = false,
 }: {
-  userId: string
-  role: 'student' | 'admin' | 'payment_reviewer'
+  userId?: string
+  role?: 'student' | 'admin' | 'payment_reviewer'
+  readOnly?: boolean
 }) {
   const { lessonId } = useParams()
   const [activity, setActivity] = useState<StudentLessonActivity | null>(null)
@@ -48,7 +50,7 @@ export function LessonDetail({
   }, [lessonId])
 
   useEffect(() => {
-    if (!lessonId) return
+    if (!lessonId || readOnly || !userId || !role) return
     let active = true
     const loadActivity = () => {
       void getStudentData(userId, role).then((data) => {
@@ -63,10 +65,10 @@ export function LessonDetail({
     loadActivity()
     const unsubscribe = subscribeToStudentData(loadActivity)
     return () => { active = false; unsubscribe() }
-  }, [lessonId, userId, role])
+  }, [lessonId, userId, role, readOnly])
 
   async function saveActivity(update: Parameters<typeof updateStudentLesson>[2]) {
-    if (!lessonId) return
+    if (!lessonId || readOnly || !userId || !role) return
     setActivityError('')
     try {
       const saved = await updateStudentLesson(userId, lessonId, update, role)
@@ -87,7 +89,11 @@ export function LessonDetail({
     : typeof lesson?.content.thumbnail === 'string' ? lesson.content.thumbnail : ''
   const lessonImageAlt = typeof lesson?.content.imageAlt === 'string' ? lesson.content.imageAlt : lesson?.title ?? ''
   const rawQuiz = lesson?.content.quiz
-  const questions = parseQuizQuestions(rawQuiz)
+  const parsedQuestions = parseQuizQuestions(rawQuiz)
+  const guestQuizAvailable = readOnly && (
+    lesson?.content.guestQuizAvailable === true || parsedQuestions.length > 0
+  )
+  const questions = readOnly ? [] : parsedQuestions
   const quizKind = lesson?.content.quizKind === 'mock' || lesson?.subjectName.toLowerCase().includes('mock')
     ? 'mock'
     : 'practice'
@@ -147,7 +153,7 @@ export function LessonDetail({
             {lesson.children.length > 0 && <a className="course-sublesson-jump" href="#sub-lessons">View lessons</a>}
           </div>
 
-          <section className="reader-card study-tools">
+          {!readOnly && <section className="reader-card study-tools">
             <div className="section-heading"><div><h2>My study activity</h2><p>Saved on this device and synced when you reconnect.</p></div></div>
             <div className="study-tool-actions">
               <button className="secondary-button" type="button" onClick={() => { void saveActivity({ isBookmarked: !activity?.isBookmarked }) }}>
@@ -161,7 +167,7 @@ export function LessonDetail({
             <textarea id="lesson-study-note" className="admin-textarea short" maxLength={5000} value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} />
             <button className="secondary-button" type="button" onClick={() => { void saveActivity({ note: noteDraft }) }}>Save note</button>
             {activityError && <p className="admin-message error" role="alert">{activityError}</p>}
-          </section>
+          </section>}
 
           {typeof bodyHtml === 'string' && bodyHtml.length > 0 && (
             <section
@@ -176,7 +182,13 @@ export function LessonDetail({
             <section className="reader-card legacy-text"><p>{bodyText}</p></section>
           )}
 
-          {Array.isArray(rawQuiz) && questions.length > 0 && (
+          {guestQuizAvailable && (
+            <section className="reader-card">
+              <h2>Assessment</h2>
+              <p>Sign in to take this assessment and save your progress.</p>
+            </section>
+          )}
+          {!readOnly && userId !== undefined && role !== undefined && Array.isArray(rawQuiz) && questions.length > 0 && (
             <QuizPlayer
               key={lesson.id}
               lessonId={lesson.id}
@@ -189,7 +201,7 @@ export function LessonDetail({
               difficulty={quizDifficulty}
             />
           )}
-          {Array.isArray(rawQuiz) && questions.length === 0 && (
+          {!readOnly && Array.isArray(rawQuiz) && questions.length === 0 && (
             <section className="reader-card empty-state" role="alert">The exam questions could not be loaded.</section>
           )}
           {lesson.children.length > 0 && (

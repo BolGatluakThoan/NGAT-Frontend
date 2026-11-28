@@ -7,10 +7,18 @@ import { defaultBrandingSettings, getBrandingSettings, type BrandingSettings } f
 export function AppFooter() {
   const [settings, setSettings] = useState<ContactSettings>({
     contacts: [],
+    allowGuestCourseAccess: false,
+    telegramAgentEnabled: false,
+    telegramAgentUsername: '',
+    telegramAgentInstructions: '',
+    telegramAgentUseGeneralKnowledge: true,
+    telegramAgentHandoffEnabled: true,
     showContactsOnLogin: false,
     showContactsOnContactPage: false,
     showContactPageLinkOnLogin: false,
+    showContactPageLinkOnRegistration: false,
     showAboutPageLinkOnLogin: true,
+    showAboutPageLinkOnRegistration: true,
     showAboutPageLinkInFooter: true,
     showContactPageLinkInFooter: true,
     showContactFormOnLogin: false,

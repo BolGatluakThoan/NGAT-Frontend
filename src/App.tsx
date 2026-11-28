@@ -20,6 +20,7 @@ import { PaymentReviewPage } from './pages/PaymentReviewPage'
 import { AboutPage } from './pages/AboutPage'
 import { AppFooter } from './components/AppFooter'
 import { ContentImage } from './components/ContentImage'
+import { GuestLearningApp } from './components/GuestLearningApp'
 import { getCurrentUser, logout, type AuthUser } from './services/auth'
 import { ApiRequestError } from './services/http'
 import { searchContent, syncPublishedContent, type ContentSearchResult } from './services/content'
@@ -27,6 +28,7 @@ import { getAdminNotifications, markAdminNotificationRead, type AdminNotificatio
 import { getPaymentReviewNotifications } from './services/payments'
 import { subscribeToPendingStudentData, syncStudentData } from './services/studentData'
 import { clearOfflineProfile } from './services/offline'
+import { getCachedGuestCourseAccess, getContactSettings } from './services/support'
 
 const navItems = [
   { label: 'Overview', to: '/', icon: LayoutDashboard },
@@ -44,6 +46,8 @@ function App() {
     | { status: 'anonymous' }
     | { status: 'authenticated'; user: AuthUser }
   >({ status: 'loading' })
+  const [allowGuestCourseAccess, setAllowGuestCourseAccess] = useState(getCachedGuestCourseAccess)
+  const [guestAccessSettingsLoading, setGuestAccessSettingsLoading] = useState(true)
   const [menuOpen, setMenuOpen] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => (
     localStorage.getItem('ngat-theme') === 'dark' ? 'dark' : 'light'
@@ -173,6 +177,20 @@ function App() {
     }
 
     void checkSession()
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    void getContactSettings().then((settings) => {
+      if (active) setAllowGuestCourseAccess(settings.allowGuestCourseAccess)
+    }).catch((error: unknown) => {
+      if (!(error instanceof ApiRequestError && error.status === 0)) {
+        console.error('Could not load public course access settings:', error)
+      }
+    }).finally(() => {
+      if (active) setGuestAccessSettingsLoading(false)
+    })
     return () => { active = false }
   }, [])
 
@@ -360,6 +378,8 @@ function App() {
   if (session.status === 'anonymous') {
     if (location.pathname === '/contact') return <ContactPage />
     if (location.pathname === '/about') return <AboutPage />
+    if (guestAccessSettingsLoading) return <main className="auth-state"><div className="auth-loading-spinner" /><p>Loading access settings…</p></main>
+    if (allowGuestCourseAccess && location.pathname !== '/login') return <GuestLearningApp online={online} />
     return <AuthPage
       sessionNotice={authNotice}
       onAuthenticated={(user) => {
@@ -389,6 +409,7 @@ function App() {
   async function handleLogout() {
     try {
       await logout()
+      setAllowGuestCourseAccess(getCachedGuestCourseAccess())
       setSession({ status: 'anonymous' })
       navigate('/')
     } catch (error) {

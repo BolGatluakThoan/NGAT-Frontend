@@ -13,10 +13,18 @@ export type SupportContact = {
 
 export type ContactSettings = {
   contacts: SupportContact[]
+  allowGuestCourseAccess: boolean
+  telegramAgentEnabled: boolean
+  telegramAgentUsername: string
+  telegramAgentInstructions: string
+  telegramAgentUseGeneralKnowledge: boolean
+  telegramAgentHandoffEnabled: boolean
   showContactsOnLogin: boolean
   showContactsOnContactPage: boolean
   showContactPageLinkOnLogin: boolean
+  showContactPageLinkOnRegistration: boolean
   showAboutPageLinkOnLogin: boolean
+  showAboutPageLinkOnRegistration: boolean
   showAboutPageLinkInFooter: boolean
   showContactPageLinkInFooter: boolean
   showContactFormOnLogin: boolean
@@ -25,14 +33,36 @@ export type ContactSettings = {
 
 const emptySettings: ContactSettings = {
   contacts: [],
+  allowGuestCourseAccess: false,
+  telegramAgentEnabled: false,
+  telegramAgentUsername: '',
+  telegramAgentInstructions: '',
+  telegramAgentUseGeneralKnowledge: true,
+  telegramAgentHandoffEnabled: true,
   showContactsOnLogin: false,
   showContactsOnContactPage: false,
   showContactPageLinkOnLogin: false,
+  showContactPageLinkOnRegistration: false,
   showAboutPageLinkOnLogin: true,
+  showAboutPageLinkOnRegistration: true,
   showAboutPageLinkInFooter: true,
   showContactPageLinkInFooter: true,
   showContactFormOnLogin: false,
   showContactFormOnContactPage: false,
+}
+
+const guestCourseAccessKey = 'ngat-guest-course-access'
+
+export function getCachedGuestCourseAccess() {
+  return localStorage.getItem(guestCourseAccessKey) === 'true'
+}
+
+function cacheGuestCourseAccess(enabled: boolean) {
+  try {
+    localStorage.setItem(guestCourseAccessKey, String(enabled))
+  } catch (error) {
+    console.error('Could not cache the public course access setting:', error)
+  }
 }
 
 function parseSettings(value: unknown): ContactSettings {
@@ -57,10 +87,18 @@ function parseSettings(value: unknown): ContactSettings {
   }) : []
   return {
     contacts,
+    allowGuestCourseAccess: config.allowGuestCourseAccess === true,
+    telegramAgentEnabled: config.telegramAgentEnabled === true,
+    telegramAgentUsername: typeof config.telegramAgentUsername === 'string' ? config.telegramAgentUsername : '',
+    telegramAgentInstructions: typeof config.telegramAgentInstructions === 'string' ? config.telegramAgentInstructions : '',
+    telegramAgentUseGeneralKnowledge: config.telegramAgentUseGeneralKnowledge !== false,
+    telegramAgentHandoffEnabled: config.telegramAgentHandoffEnabled !== false,
     showContactsOnLogin: config.showContactsOnLogin === true,
     showContactsOnContactPage: config.showContactsOnContactPage === true,
     showContactPageLinkOnLogin: config.showContactPageLinkOnLogin === true,
+    showContactPageLinkOnRegistration: config.showContactPageLinkOnRegistration === true,
     showAboutPageLinkOnLogin: config.showAboutPageLinkOnLogin !== false,
+    showAboutPageLinkOnRegistration: config.showAboutPageLinkOnRegistration !== false,
     showAboutPageLinkInFooter: config.showAboutPageLinkInFooter !== false,
     showContactPageLinkInFooter: config.showContactPageLinkInFooter !== false,
     showContactFormOnLogin: config.showContactFormOnLogin === true,
@@ -69,7 +107,9 @@ function parseSettings(value: unknown): ContactSettings {
 }
 
 export async function getContactSettings(): Promise<ContactSettings> {
-  return parseSettings(await requestJson<unknown>('/config'))
+  const settings = parseSettings(await requestJson<unknown>('/config'))
+  cacheGuestCourseAccess(settings.allowGuestCourseAccess)
+  return settings
 }
 
 export async function saveContactSettings(settings: Partial<ContactSettings>): Promise<ContactSettings> {
@@ -77,5 +117,7 @@ export async function saveContactSettings(settings: Partial<ContactSettings>): P
     method: 'PUT',
     body: JSON.stringify(settings),
   })
-  return parseSettings(saved)
+  const parsedSettings = parseSettings(saved)
+  cacheGuestCourseAccess(parsedSettings.allowGuestCourseAccess)
+  return parsedSettings
 }
