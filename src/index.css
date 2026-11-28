@@ -928,11 +928,6 @@ button { cursor: pointer; }
 .contact-page { width: min(100%, 720px); min-height: 70vh; margin: 0 auto; padding: 14px 0 50px; }
 .contact-page h1, .profile-page h1 { margin: 0; color: #25283a; font-family: Georgia, "Times New Roman", serif; font-size: 34px; }
 .contact-intro { margin: 10px 0 22px; color: #788195; font-size: 14px; line-height: 1.6; }
-.telegram-agent-contact { margin: 22px 0; padding: 20px; border: 1px solid #e8ebf1; border-radius: 12px; background: #fff; }
-.telegram-agent-contact h2 { margin: 0; color: #34374a; font-size: 18px; }
-.telegram-agent-contact p { color: #788195; font-size: 13px; line-height: 1.6; }
-.telegram-agent-contact .telegram-agent-privacy { font-size: 12px; }
-.telegram-agent-contact .primary-button { width: fit-content; text-decoration: none; }
 .contact-settings-panel { display: grid; gap: 15px; }
 .contact-add-row { display: flex; gap: 9px; max-width: 430px; }
 .contact-add-row select { flex: 1; min-width: 0; }
@@ -981,9 +976,6 @@ button { cursor: pointer; }
 :root[data-theme="dark"] .support-contacts a, :root[data-theme="dark"] .support-contact-text { color: #c5d0df; }
 :root[data-theme="dark"] .contact-page h1, :root[data-theme="dark"] .profile-page h1 { color: #e5ebf4; }
 :root[data-theme="dark"] .contact-intro, :root[data-theme="dark"] .profile-password-heading p { color: #aab8ca; }
-:root[data-theme="dark"] .telegram-agent-contact { border-color: #394659; background: #202b3b; }
-:root[data-theme="dark"] .telegram-agent-contact h2 { color: #e5ebf4; }
-:root[data-theme="dark"] .telegram-agent-contact p { color: #aab8ca; }
 :root[data-theme="dark"] .contact-setting, :root[data-theme="dark"] .profile-form { background: #111c2c; border-color: #34445a; }
 :root[data-theme="dark"] .contact-setting-preview { border-color: #34445a; }
 :root[data-theme="dark"] .profile-password-heading { border-color: #34445a; }

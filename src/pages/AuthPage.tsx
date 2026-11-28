@@ -30,11 +30,6 @@ export function AuthPage({ onAuthenticated, sessionNotice }: AuthPageProps) {
   const [contactSettings, setContactSettings] = useState<ContactSettings>({
     contacts: [],
     allowGuestCourseAccess: false,
-    telegramAgentEnabled: false,
-    telegramAgentUsername: '',
-    telegramAgentInstructions: '',
-    telegramAgentUseGeneralKnowledge: true,
-    telegramAgentHandoffEnabled: true,
     showContactsOnLogin: false,
     showContactsOnContactPage: false,
     showContactPageLinkOnLogin: false,

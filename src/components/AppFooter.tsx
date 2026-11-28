@@ -8,11 +8,6 @@ export function AppFooter() {
   const [settings, setSettings] = useState<ContactSettings>({
     contacts: [],
     allowGuestCourseAccess: false,
-    telegramAgentEnabled: false,
-    telegramAgentUsername: '',
-    telegramAgentInstructions: '',
-    telegramAgentUseGeneralKnowledge: true,
-    telegramAgentHandoffEnabled: true,
     showContactsOnLogin: false,
     showContactsOnContactPage: false,
     showContactPageLinkOnLogin: false,

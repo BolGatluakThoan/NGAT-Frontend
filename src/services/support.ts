@@ -14,11 +14,6 @@ export type SupportContact = {
 export type ContactSettings = {
   contacts: SupportContact[]
   allowGuestCourseAccess: boolean
-  telegramAgentEnabled: boolean
-  telegramAgentUsername: string
-  telegramAgentInstructions: string
-  telegramAgentUseGeneralKnowledge: boolean
-  telegramAgentHandoffEnabled: boolean
   showContactsOnLogin: boolean
   showContactsOnContactPage: boolean
   showContactPageLinkOnLogin: boolean
@@ -34,11 +29,6 @@ export type ContactSettings = {
 const emptySettings: ContactSettings = {
   contacts: [],
   allowGuestCourseAccess: false,
-  telegramAgentEnabled: false,
-  telegramAgentUsername: '',
-  telegramAgentInstructions: '',
-  telegramAgentUseGeneralKnowledge: true,
-  telegramAgentHandoffEnabled: true,
   showContactsOnLogin: false,
   showContactsOnContactPage: false,
   showContactPageLinkOnLogin: false,
@@ -88,11 +78,6 @@ function parseSettings(value: unknown): ContactSettings {
   return {
     contacts,
     allowGuestCourseAccess: config.allowGuestCourseAccess === true,
-    telegramAgentEnabled: config.telegramAgentEnabled === true,
-    telegramAgentUsername: typeof config.telegramAgentUsername === 'string' ? config.telegramAgentUsername : '',
-    telegramAgentInstructions: typeof config.telegramAgentInstructions === 'string' ? config.telegramAgentInstructions : '',
-    telegramAgentUseGeneralKnowledge: config.telegramAgentUseGeneralKnowledge !== false,
-    telegramAgentHandoffEnabled: config.telegramAgentHandoffEnabled !== false,
     showContactsOnLogin: config.showContactsOnLogin === true,
     showContactsOnContactPage: config.showContactsOnContactPage === true,
     showContactPageLinkOnLogin: config.showContactPageLinkOnLogin === true,

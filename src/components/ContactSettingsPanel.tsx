@@ -24,11 +24,6 @@ export function ContactSettingsPanel() {
   const [settings, setSettings] = useState<ContactSettings>({
     contacts: [],
     allowGuestCourseAccess: false,
-    telegramAgentEnabled: false,
-    telegramAgentUsername: '',
-    telegramAgentInstructions: '',
-    telegramAgentUseGeneralKnowledge: true,
-    telegramAgentHandoffEnabled: true,
     showContactsOnLogin: false,
     showContactsOnContactPage: false,
     showContactPageLinkOnLogin: false,
@@ -107,24 +102,6 @@ export function ContactSettingsPanel() {
         <input id="allow-guest-course-access" name="allowGuestCourseAccess" type="checkbox" checked={settings.allowGuestCourseAccess} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, allowGuestCourseAccess: event.target.checked }))} />
         <span>Let visitors enter as guests and access published courses</span>
       </label>
-      <div className="section-heading"><div><h2>Telegram AI support</h2><p>Connect an AI assistant to your Telegram bot. Server credentials are configured separately and must never be entered here.</p></div></div>
-      <label className="admin-checkbox">
-        <input id="telegram-agent-enabled" name="telegramAgentEnabled" type="checkbox" checked={settings.telegramAgentEnabled} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, telegramAgentEnabled: event.target.checked }))} />
-        <span>Enable the Telegram support assistant</span>
-      </label>
-      <label className="auth-label" htmlFor="telegram-agent-username">Telegram bot username</label>
-      <input id="telegram-agent-username" name="telegramAgentUsername" className="auth-input" maxLength={32} placeholder="YourSupportBot" value={settings.telegramAgentUsername} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, telegramAgentUsername: event.target.value.replace(/^@/, '') }))} />
-      <p className="contact-intro">Create a bot with Telegram’s BotFather, then set its token, webhook secret, and Neon AI Gateway credentials in the server environment. The assistant guidance below is included in public app settings; do not enter secrets or private information. See the server README for setup steps.</p>
-      <label className="admin-checkbox">
-        <input id="telegram-agent-general-knowledge" name="telegramAgentUseGeneralKnowledge" type="checkbox" checked={settings.telegramAgentUseGeneralKnowledge} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, telegramAgentUseGeneralKnowledge: event.target.checked }))} />
-        <span>Allow general-knowledge answers as well as NGAT course information</span>
-      </label>
-      <label className="admin-checkbox">
-        <input id="telegram-agent-handoff" name="telegramAgentHandoffEnabled" type="checkbox" checked={settings.telegramAgentHandoffEnabled} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, telegramAgentHandoffEnabled: event.target.checked }))} />
-        <span>Offer the configured human Telegram contact when the assistant is unsure</span>
-      </label>
-      <label className="auth-label" htmlFor="telegram-agent-instructions">Public guidance for the assistant</label>
-      <textarea id="telegram-agent-instructions" name="telegramAgentInstructions" className="admin-textarea short" maxLength={3000} value={settings.telegramAgentInstructions} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, telegramAgentInstructions: event.target.value }))} placeholder="Optional: describe NGAT, preferred language, or support guidance." />
       <label className="admin-checkbox">
         <input id="show-contacts-on-login" name="showContactsOnLogin" type="checkbox" checked={settings.showContactsOnLogin} disabled={saving} onChange={(event) => setSettings((current) => ({ ...current, showContactsOnLogin: event.target.checked }))} />
         <span>Show selected contacts on the sign-in page</span>
