@@ -54,15 +54,7 @@ export function Overview({ displayName }: { displayName: string }) {
   const welcomeTitle = branding.dashboardWelcomeTitle.replace(/\{name\}/gi, firstName)
 
   return (
-    <div className={`dashboard-overview${showWelcomeBackground ? ' has-background' : ''}`}>
-      {showWelcomeBackground && backgroundImageUrl && (
-        <ContentImage
-          className="dashboard-overview-background"
-          src={backgroundImageUrl}
-          alt=""
-          onError={() => setFailedDashboardBackgroundImageUrl(backgroundImageUrl)}
-        />
-      )}
+    <div className="dashboard-overview">
       <section className={`welcome-row dashboard-welcome${showWelcomeBackground ? ' has-background' : ''}`}>
         <div>
           <p className="eyebrow">{branding.dashboardWelcomeKicker}</p>
@@ -70,6 +62,14 @@ export function Overview({ displayName }: { displayName: string }) {
           <p className="subtitle">{branding.dashboardWelcomeBody}</p>
         </div>
         <button className="primary-button" onClick={() => navigate('/learning')}>Browse courses <ChevronRight size={17} /></button>
+        {showWelcomeBackground && backgroundImageUrl && (
+          <ContentImage
+            className="dashboard-welcome-background"
+            src={backgroundImageUrl}
+            alt=""
+            onError={() => setFailedDashboardBackgroundImageUrl(backgroundImageUrl)}
+          />
+        )}
       </section>
       {welcomeSettingsError && <p className="admin-message error" role="alert">{welcomeSettingsError}</p>}
 
