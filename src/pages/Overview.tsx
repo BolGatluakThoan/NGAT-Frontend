@@ -12,14 +12,14 @@ export function Overview({ displayName }: { displayName: string }) {
   const [subjects, setSubjects] = useState<ContentSubject[]>([])
   const [branding, setBranding] = useState<BrandingSettings>(defaultBrandingSettings)
   const [welcomeSettingsError, setWelcomeSettingsError] = useState('')
-  const [failedWelcomeImageUrl, setFailedWelcomeImageUrl] = useState('')
+  const [failedDashboardBackgroundImageUrl, setFailedDashboardBackgroundImageUrl] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const firstName = displayName.trim().split(/\s+/)[0] || displayName
   const backgroundImageUrl = branding.dashboardWelcomeBackgroundImageUrl
   const showWelcomeBackground = Boolean(backgroundImageUrl)
     && isSafeImageUrl(backgroundImageUrl ?? '')
-    && failedWelcomeImageUrl !== backgroundImageUrl
+    && failedDashboardBackgroundImageUrl !== backgroundImageUrl
 
   useEffect(() => {
     let active = true
@@ -54,7 +54,15 @@ export function Overview({ displayName }: { displayName: string }) {
   const welcomeTitle = branding.dashboardWelcomeTitle.replace(/\{name\}/gi, firstName)
 
   return (
-    <>
+    <div className={`dashboard-overview${showWelcomeBackground ? ' has-background' : ''}`}>
+      {showWelcomeBackground && backgroundImageUrl && (
+        <ContentImage
+          className="dashboard-overview-background"
+          src={backgroundImageUrl}
+          alt=""
+          onError={() => setFailedDashboardBackgroundImageUrl(backgroundImageUrl)}
+        />
+      )}
       <section className={`welcome-row dashboard-welcome${showWelcomeBackground ? ' has-background' : ''}`}>
         <div>
           <p className="eyebrow">{branding.dashboardWelcomeKicker}</p>
@@ -62,14 +70,6 @@ export function Overview({ displayName }: { displayName: string }) {
           <p className="subtitle">{branding.dashboardWelcomeBody}</p>
         </div>
         <button className="primary-button" onClick={() => navigate('/learning')}>Browse courses <ChevronRight size={17} /></button>
-        {showWelcomeBackground && backgroundImageUrl && (
-          <ContentImage
-            className="dashboard-welcome-background"
-            src={backgroundImageUrl}
-            alt=""
-            onError={() => setFailedWelcomeImageUrl(backgroundImageUrl)}
-          />
-        )}
       </section>
       {welcomeSettingsError && <p className="admin-message error" role="alert">{welcomeSettingsError}</p>}
 
@@ -93,6 +93,6 @@ export function Overview({ displayName }: { displayName: string }) {
           </div>
         )}
       </section>
-    </>
+    </div>
   )
 }
