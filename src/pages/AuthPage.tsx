@@ -3,6 +3,7 @@ import { Eye, EyeOff, GraduationCap, LoaderCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SupportContacts } from '../components/SupportContacts'
 import { ContactMessageForm } from '../components/ContactMessageForm'
+import { ContentImage } from '../components/ContentImage'
 import { ApiRequestError } from '../services/http'
 import { login, register, type AuthUser } from '../services/auth'
 import { getContactSettings, type ContactSettings } from '../services/support'
@@ -61,8 +62,8 @@ export function AuthPage({ onAuthenticated, sessionNotice }: AuthPageProps) {
     event.preventDefault()
     setError('')
 
-    if (mode === 'register' && !email.trim() && !phone.trim()) {
-      setError('Enter an email address, a phone number, or both.')
+    if (mode === 'register' && (!email.trim() || !phone.trim())) {
+      setError('Enter both an email address and a phone number.')
       return
     }
 
@@ -78,8 +79,8 @@ export function AuthPage({ onAuthenticated, sessionNotice }: AuthPageProps) {
         ? await login(identifier.trim(), password)
         : await register({
           displayName: displayName.trim(),
-          ...(email.trim() ? { email: email.trim() } : {}),
-          ...(phone.trim() ? { phone: phone.trim() } : {}),
+          email: email.trim(),
+          phone: phone.trim(),
           password,
         })
       onAuthenticated(user)
@@ -107,13 +108,13 @@ export function AuthPage({ onAuthenticated, sessionNotice }: AuthPageProps) {
         {branding.logoType === 'text' ? (
           <div className="auth-brand-wordmark">{branding.logoText}</div>
         ) : branding.logoImageUrl ? (
-          <img className="auth-brand-image" src={branding.logoImageUrl} alt={branding.logoText} />
+          <ContentImage className="auth-brand-image" src={branding.logoImageUrl} alt={branding.logoText} />
         ) : <div className="brand-mark auth-brand-mark"><GraduationCap size={24} /></div>}
         <div><strong>Master Guide</strong></div>
       </div>
       <section className="auth-intro">
         {branding.welcomeBackgroundImageUrl && isSafeImageUrl(branding.welcomeBackgroundImageUrl) && (
-          <img className="auth-intro-background" src={branding.welcomeBackgroundImageUrl} alt="" />
+          <ContentImage className="auth-intro-background" src={branding.welcomeBackgroundImageUrl} alt="" />
         )}
         <div className="auth-brand-spacer" aria-hidden="true" />
         <div className="auth-intro-copy">
@@ -130,7 +131,7 @@ export function AuthPage({ onAuthenticated, sessionNotice }: AuthPageProps) {
           <p className="eyebrow">{mode === 'login' ? 'WELCOME BACK' : 'GET STARTED'}</p>
           <h2>{mode === 'login' ? 'Sign in to NGAT' : 'Create your account'}</h2>
           <p className="auth-helper">
-            {mode === 'login' ? 'Continue learning where you left off.' : 'Register with an email, a phone number, or both.'}
+            {mode === 'login' ? 'Continue learning where you left off.' : 'Register with your email address and phone number.'}
           </p>
 
           {sessionNotice && <div className="admin-message" role="status">{sessionNotice}</div>}
@@ -139,11 +140,11 @@ export function AuthPage({ onAuthenticated, sessionNotice }: AuthPageProps) {
             <>
               <label className="auth-label" htmlFor="display-name">Full name</label>
               <input id="display-name" className="auth-input" autoComplete="name" required maxLength={100} value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
-              <label className="auth-label" htmlFor="email">Email address <span>(optional)</span></label>
-              <input id="email" className="auth-input" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
-              <label className="auth-label" htmlFor="phone">Phone number <span>(optional, include country code)</span></label>
-              <input id="phone" className="auth-input" type="tel" autoComplete="tel" placeholder="+251..." value={phone} onChange={(event) => setPhone(event.target.value)} />
-              <p className="auth-field-hint">Provide at least one contact method.</p>
+              <label className="auth-label" htmlFor="email">Email address</label>
+              <input id="email" className="auth-input" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+              <label className="auth-label" htmlFor="phone">Phone number</label>
+              <input id="phone" className="auth-input" type="tel" autoComplete="tel" required placeholder="+251..." value={phone} onChange={(event) => setPhone(event.target.value)} />
+              <p className="auth-field-hint">Include your country code in the phone number.</p>
             </>
           ) : (
             <>

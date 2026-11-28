@@ -3,6 +3,7 @@ import DOMPurify from 'dompurify'
 import { ArrowLeft, ArrowRight, Check, Clock3, Flag, RotateCcw } from 'lucide-react'
 import type { QuizKind, QuizQuestion } from '../services/quiz'
 import { isSafeImageUrl } from '../services/images'
+import { ContentImage } from '../components/ContentImage'
 import { saveStudentQuizAttempt } from '../services/studentData'
 import { deleteOfflineQuizDraft, getOfflineStudentData, saveOfflineQuizDraft } from '../services/offline'
 
@@ -186,7 +187,7 @@ export function QuizPlayer({
                   <summary>Question {index + 1}: {isCorrect ? 'Correct' : isAnswered ? 'Incorrect' : 'Unanswered'}</summary>
                   <div className="quiz-review-content">
                     <div dangerouslySetInnerHTML={safeMarkup(question.q)} />
-                    {question.imageUrl && isSafeImageUrl(question.imageUrl) && <img className="quiz-question-image" src={question.imageUrl} alt={question.imageAlt || ''} width={640} height={360} loading="lazy" />}
+                    {question.imageUrl && isSafeImageUrl(question.imageUrl) && <ContentImage className="quiz-question-image" src={question.imageUrl} alt={question.imageAlt || ''} width={640} height={360} loading="lazy" />}
                     {question.diagram && <div className="quiz-diagram" dangerouslySetInnerHTML={safeMarkup(question.diagram)} />}
                     <p className={`quiz-answer-row ${status}`}>
                       <strong>Your answer:</strong>{' '}
@@ -224,7 +225,7 @@ export function QuizPlayer({
         {currentQuestion.group && <p className="quiz-group">{currentQuestion.group}</p>}
         {currentQuestion.passage && <div className="quiz-passage" dangerouslySetInnerHTML={safeMarkup(currentQuestion.passage)} />}
         <div className="quiz-question-text" dangerouslySetInnerHTML={safeMarkup(currentQuestion.q)} />
-        {currentQuestion.imageUrl && isSafeImageUrl(currentQuestion.imageUrl) && <img className="quiz-question-image" src={currentQuestion.imageUrl} alt={currentQuestion.imageAlt || ''} />}
+        {currentQuestion.imageUrl && isSafeImageUrl(currentQuestion.imageUrl) && <ContentImage className="quiz-question-image" src={currentQuestion.imageUrl} alt={currentQuestion.imageAlt || ''} />}
         {currentQuestion.diagram && <div className="quiz-diagram" dangerouslySetInnerHTML={safeMarkup(currentQuestion.diagram)} />}
         <fieldset className="quiz-options">
           <legend>Choose one answer</legend>

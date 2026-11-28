@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, BookOpen, ChevronRight } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import { ContentImage } from '../components/ContentImage'
 import { ApiRequestError } from '../services/http'
 import { getContentSubject, type ContentLessonCard, type ContentSubject } from '../services/content'
 import { isSafeImageUrl } from '../services/images'
@@ -49,7 +50,7 @@ export function SubjectDetail() {
         <>
           <div className="subject-detail-heading">
             {subject.imageUrl && isSafeImageUrl(subject.imageUrl)
-              ? <img className="subject-detail-image" src={subject.imageUrl} alt={subject.imageAlt || subject.name} />
+              ? <ContentImage className="subject-detail-image" src={subject.imageUrl} alt={subject.imageAlt || subject.name} />
               : <div className="subject-symbol course-symbol"><BookOpen size={23} /></div>}
             <div><p className="eyebrow">COURSE PART</p><h1>{subject.name}</h1><p>{subject.topicCount} topics · {subject.lessonCount} lessons</p></div>
           </div>
@@ -60,7 +61,7 @@ export function SubjectDetail() {
               <div className="course-topic-grid">
                 {lessons.map((lesson, index) => (
                   <Link className={`course-topic-card${lesson.imageUrl && isSafeImageUrl(lesson.imageUrl) ? ' has-image' : ''}`} key={lesson.id} to={`/learning/lessons/${lesson.id}`}>
-                    {lesson.imageUrl && isSafeImageUrl(lesson.imageUrl) && <img className="course-topic-image" src={lesson.imageUrl} alt={lesson.imageAlt || ''} width={640} height={360} loading="lazy" />}
+                    {lesson.imageUrl && isSafeImageUrl(lesson.imageUrl) && <ContentImage className="course-topic-image" src={lesson.imageUrl} alt={lesson.imageAlt || ''} width={640} height={360} loading="lazy" />}
                     <span className="course-topic-number">{String(index + 1).padStart(2, '0')}</span>
                     <div className="course-topic-content">
                       <h3>{lesson.title}</h3>

@@ -8,6 +8,10 @@ export type BrandingSettings = {
   welcomeTitle: string
   welcomeBody: string
   welcomeBackgroundImageUrl: string | null
+  dashboardWelcomeKicker: string
+  dashboardWelcomeTitle: string
+  dashboardWelcomeBody: string
+  dashboardWelcomeBackgroundImageUrl: string | null
   footerCredit: string
 }
 
@@ -19,6 +23,10 @@ export const defaultBrandingSettings: BrandingSettings = {
   welcomeTitle: 'Small steps.\nBig futures.',
   welcomeBody: 'Learn at your pace, practice with purpose, and keep moving toward your goals.',
   welcomeBackgroundImageUrl: null,
+  dashboardWelcomeKicker: 'NGAT MASTER GUIDE',
+  dashboardWelcomeTitle: 'Welcome, {name}',
+  dashboardWelcomeBody: 'Explore the course parts and start learning at your own pace.',
+  dashboardWelcomeBackgroundImageUrl: null,
   footerCredit: 'Made with love by Bol Gatluak Thoan and Gatlat wal Rik',
 }
 
@@ -33,6 +41,10 @@ function parseBranding(value: unknown): BrandingSettings {
     welcomeTitle: typeof branding.welcomeTitle === 'string' && branding.welcomeTitle.trim() ? branding.welcomeTitle : defaultBrandingSettings.welcomeTitle,
     welcomeBody: typeof branding.welcomeBody === 'string' && branding.welcomeBody.trim() ? branding.welcomeBody : defaultBrandingSettings.welcomeBody,
     welcomeBackgroundImageUrl: typeof branding.welcomeBackgroundImageUrl === 'string' ? branding.welcomeBackgroundImageUrl : null,
+    dashboardWelcomeKicker: typeof branding.dashboardWelcomeKicker === 'string' && branding.dashboardWelcomeKicker.trim() ? branding.dashboardWelcomeKicker : defaultBrandingSettings.dashboardWelcomeKicker,
+    dashboardWelcomeTitle: typeof branding.dashboardWelcomeTitle === 'string' && branding.dashboardWelcomeTitle.trim() ? branding.dashboardWelcomeTitle : defaultBrandingSettings.dashboardWelcomeTitle,
+    dashboardWelcomeBody: typeof branding.dashboardWelcomeBody === 'string' && branding.dashboardWelcomeBody.trim() ? branding.dashboardWelcomeBody : defaultBrandingSettings.dashboardWelcomeBody,
+    dashboardWelcomeBackgroundImageUrl: typeof branding.dashboardWelcomeBackgroundImageUrl === 'string' ? branding.dashboardWelcomeBackgroundImageUrl : null,
     footerCredit: typeof branding.footerCredit === 'string' ? branding.footerCredit : defaultBrandingSettings.footerCredit,
   }
 }

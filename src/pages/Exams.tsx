@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Clock3, FileText, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { ContentImage } from '../components/ContentImage'
 import { ApiRequestError } from '../services/http'
 import { getContentQuizzes, type ContentQuizCard } from '../services/content'
 import { isSafeImageUrl } from '../services/images'
@@ -32,7 +33,7 @@ export function Exams() {
         <div className="exam-page-grid">
           {exams.map((exam) => (
             <article className="exam-page-card" key={exam.id}>
-              {exam.imageUrl && isSafeImageUrl(exam.imageUrl) && <img className="assessment-card-image" src={exam.imageUrl} alt={exam.imageAlt || ''} width={640} height={360} loading="lazy" />}
+              {exam.imageUrl && isSafeImageUrl(exam.imageUrl) && <ContentImage className="assessment-card-image" src={exam.imageUrl} alt={exam.imageAlt || ''} width={640} height={360} loading="lazy" />}
               <div className="exam-page-icon"><FileText /></div>
               <p className="exam-date">FULL-LENGTH PRACTICE</p>
               <h2>{exam.title}</h2>

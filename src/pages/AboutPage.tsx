@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Award, BookOpen, Heart, Lightbulb, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { ContentImage } from '../components/ContentImage'
 import { getAboutContent, type AboutContent } from '../services/about'
 import { ApiRequestError } from '../services/http'
 import { isSafeImageUrl } from '../services/images'
@@ -52,8 +53,8 @@ export function AboutPage() {
           {about.creators.people.map((person) => (
             <article className="about-creator" key={person.id}>
               {person.imageUrl && isSafeImageUrl(person.imageUrl)
-                ? <img className="about-creator-image" src={person.imageUrl} alt={person.imageAlt || person.name} />
-                : <div className="about-creator-placeholder" aria-hidden="true">{person.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase()}</div>}
+                ? <ContentImage className="about-creator-image" src={person.imageUrl} alt={person.imageAlt || person.name} />
+                : null}
               <div>
                 <h3>{person.name}</h3>
                 <span className="about-creator-role">{person.role}</span>

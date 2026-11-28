@@ -1,16 +1,25 @@
 import { useEffect, useState } from 'react'
 import { BookOpen, ChevronRight, GraduationCap } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
+import { ContentImage } from '../components/ContentImage'
 import { ApiRequestError } from '../services/http'
 import { getContentSubjects, type ContentSubject } from '../services/content'
 import { isSafeImageUrl } from '../services/images'
+import { defaultBrandingSettings, getBrandingSettings, type BrandingSettings } from '../services/branding'
 
 export function Overview({ displayName }: { displayName: string }) {
   const navigate = useNavigate()
   const [subjects, setSubjects] = useState<ContentSubject[]>([])
+  const [branding, setBranding] = useState<BrandingSettings>(defaultBrandingSettings)
+  const [welcomeSettingsError, setWelcomeSettingsError] = useState('')
+  const [failedWelcomeImageUrl, setFailedWelcomeImageUrl] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const firstName = displayName.trim().split(/\s+/)[0] || displayName
+  const backgroundImageUrl = branding.dashboardWelcomeBackgroundImageUrl
+  const showWelcomeBackground = Boolean(backgroundImageUrl)
+    && isSafeImageUrl(backgroundImageUrl ?? '')
+    && failedWelcomeImageUrl !== backgroundImageUrl
 
   useEffect(() => {
     let active = true
@@ -24,18 +33,45 @@ export function Overview({ displayName }: { displayName: string }) {
     return () => { active = false }
   }, [])
 
+  useEffect(() => {
+    let active = true
+    void getBrandingSettings().then((settings) => {
+      if (active) {
+        setBranding(settings)
+        setWelcomeSettingsError('')
+      }
+    }).catch((loadError: unknown) => {
+      if (active) {
+        setWelcomeSettingsError(loadError instanceof ApiRequestError
+          ? loadError.message
+          : 'Could not load the home welcome settings.')
+      }
+    })
+    return () => { active = false }
+  }, [])
+
   const totalLessons = subjects.reduce((total, subject) => total + subject.lessonCount, 0)
+  const welcomeTitle = branding.dashboardWelcomeTitle.replace(/\{name\}/gi, firstName)
 
   return (
     <>
-      <section className="welcome-row">
+      <section className={`welcome-row dashboard-welcome${showWelcomeBackground ? ' has-background' : ''}`}>
         <div>
-          <p className="eyebrow">NGAT MASTER GUIDE</p>
-          <h1>Welcome, {firstName}</h1>
-          <p className="subtitle">Explore the course parts and start learning at your own pace.</p>
+          <p className="eyebrow">{branding.dashboardWelcomeKicker}</p>
+          <h1>{welcomeTitle}</h1>
+          <p className="subtitle">{branding.dashboardWelcomeBody}</p>
         </div>
         <button className="primary-button" onClick={() => navigate('/learning')}>Browse courses <ChevronRight size={17} /></button>
+        {showWelcomeBackground && backgroundImageUrl && (
+          <ContentImage
+            className="dashboard-welcome-background"
+            src={backgroundImageUrl}
+            alt=""
+            onError={() => setFailedWelcomeImageUrl(backgroundImageUrl)}
+          />
+        )}
       </section>
+      {welcomeSettingsError && <p className="admin-message error" role="alert">{welcomeSettingsError}</p>}
 
       <section className="stats-grid" aria-label="Learning summary">
         <article className="stat-card"><div className="stat-icon lavender"><GraduationCap /></div><div><span>Course parts</span><strong>{loading ? '…' : subjects.length}</strong><small>Available to study</small></div></article>
@@ -49,7 +85,7 @@ export function Overview({ displayName }: { displayName: string }) {
           <div className="subject-grid">
             {subjects.map((subject, index) => (
               <Link className="subject-card subject-card-link" key={subject.id} to={`/learning/subjects/${subject.id}`} aria-label={`Learn ${subject.name}`}>
-                {subject.imageUrl && isSafeImageUrl(subject.imageUrl) && <img className="subject-card-image" src={subject.imageUrl} alt={subject.imageAlt || subject.name} width={640} height={360} loading="lazy" />}
+                {subject.imageUrl && isSafeImageUrl(subject.imageUrl) && <ContentImage className="subject-card-image" src={subject.imageUrl} alt={subject.imageAlt || subject.name} width={640} height={360} loading="lazy" />}
                 <div className="subject-top"><div className="subject-symbol course-symbol">{String(index + 1).padStart(2, '0')}</div><span className="subject-chevron"><ChevronRight size={18} /></span></div>
                 <h3>{subject.name}</h3><p>{subject.lessonCount} lessons</p>
               </Link>

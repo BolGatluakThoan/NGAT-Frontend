@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Eye, FileText, LoaderCircle, X } from 'lucide-react'
 import { ApiRequestError } from '../services/http'
+import { ContentImage } from './ContentImage'
 import { getPaymentReceipt, getPaymentReviewQueue, reviewPayment, type PaymentReviewItem } from '../services/payments'
 import { readPaymentReceipt, type ReceiptOcrProgress, type ReceiptOcrResult } from '../services/receiptOcr'
 
@@ -160,7 +161,7 @@ export function PaymentReviewPanel() {
                 {receiptCheck?.status === 'processing' ? <LoaderCircle size={15} /> : <FileText size={15} />}
                 {receiptCheck?.status === 'processing' ? 'Reading receipt…' : 'Read receipt text'}
               </button>
-              {receiptUrls[item.id] && <img className="payment-receipt-preview" src={receiptUrls[item.id]} alt={`Receipt uploaded by ${item.studentName}`} />}
+              {receiptUrls[item.id] && <ContentImage className="payment-receipt-preview" src={receiptUrls[item.id]} alt={`Receipt uploaded by ${item.studentName}`} />}
               {receiptCheck?.status === 'processing' && (
                 <p className="payment-ocr-progress" role="status">
                   {receiptCheck.progress.status}

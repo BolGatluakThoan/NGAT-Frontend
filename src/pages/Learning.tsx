@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { ContentImage } from '../components/ContentImage'
 import { ApiRequestError } from '../services/http'
 import { getContentSubjects, type ContentSubject } from '../services/content'
 import { isSafeImageUrl } from '../services/images'
@@ -32,7 +33,7 @@ export function Learning() {
         <div className="subject-grid">
           {subjects.map((subject, index) => (
             <Link className="subject-card subject-card-link" key={subject.id} to={`/learning/subjects/${subject.id}`} aria-label={`Learn ${subject.name}`}>
-              {subject.imageUrl && isSafeImageUrl(subject.imageUrl) && <img className="subject-card-image" src={subject.imageUrl} alt={subject.imageAlt || subject.name} width={640} height={360} loading="lazy" />}
+              {subject.imageUrl && isSafeImageUrl(subject.imageUrl) && <ContentImage className="subject-card-image" src={subject.imageUrl} alt={subject.imageAlt || subject.name} width={640} height={360} loading="lazy" />}
               <div className="subject-top"><div className="subject-symbol course-symbol">{String(index + 1).padStart(2, '0')}</div><span className="subject-chevron"><ChevronRight size={18} /></span></div>
               <h3>{subject.name}</h3><p>{subject.lessonCount} lessons</p>
             </Link>

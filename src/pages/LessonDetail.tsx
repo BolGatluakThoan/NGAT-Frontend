@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import DOMPurify from 'dompurify'
 import { ArrowLeft, BookOpen, Bookmark, Check, ChevronRight, Clock3 } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import { ContentImage } from '../components/ContentImage'
 import { ApiRequestError } from '../services/http'
 import { getContentLesson, type ContentLesson } from '../services/content'
 import { parseQuizQuestions } from '../services/quiz'
@@ -135,7 +136,7 @@ export function LessonDetail({
           <p className="eyebrow">{lesson.subjectName.toUpperCase()} · {lesson.parentTitle ?? 'LESSON'}</p>
           <h1>{lesson.title}</h1>
           {displaySummary && <p className="detail-summary">{displaySummary}</p>}
-          {lessonImageUrl && isSafeImageUrl(lessonImageUrl) && <img className="lesson-feature-image" src={lessonImageUrl} alt={lessonImageAlt} />}
+          {lessonImageUrl && isSafeImageUrl(lessonImageUrl) && <ContentImage className="lesson-feature-image" src={lessonImageUrl} alt={lessonImageAlt} />}
           <div className="detail-meta">
             <span><BookOpen size={15} /> {questions.length > 0 ? quizKind === 'mock' ? 'Mock exam' : 'Practice quiz' : 'Lesson'}</span>
             {questions.length > 0
@@ -165,6 +166,9 @@ export function LessonDetail({
           {typeof bodyHtml === 'string' && bodyHtml.length > 0 && (
             <section
               className="reader-card legacy-content"
+              onErrorCapture={(event) => {
+                if (event.target instanceof HTMLImageElement) event.target.remove()
+              }}
               dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(bodyHtml) }}
             />
           )}
@@ -197,7 +201,7 @@ export function LessonDetail({
               <div className="course-sublesson-grid">
                 {lesson.children.map((child, index) => (
                   <Link className="course-sublesson-card" key={child.id} to={`/learning/lessons/${child.id}`}>
-                    {child.imageUrl && isSafeImageUrl(child.imageUrl) && <img className="course-sublesson-image" src={child.imageUrl} alt={child.imageAlt || ''} width={640} height={360} loading="lazy" />}
+                    {child.imageUrl && isSafeImageUrl(child.imageUrl) && <ContentImage className="course-sublesson-image" src={child.imageUrl} alt={child.imageAlt || ''} width={640} height={360} loading="lazy" />}
                     <div className="course-sublesson-card-top">
                       <span>SUB-LESSON {String(index + 1).padStart(2, '0')}</span>
                       <span>{child.durationMinutes ? `${child.durationMinutes} min` : 'Lesson'}</span>

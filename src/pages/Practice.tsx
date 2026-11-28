@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BookOpen, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { ContentImage } from '../components/ContentImage'
 import { ApiRequestError } from '../services/http'
 import { getContentQuizzes, searchContent, type ContentQuizCard } from '../services/content'
 import { isSafeImageUrl } from '../services/images'
@@ -53,7 +54,7 @@ export function Practice() {
                 <span>{String(index + 1).padStart(2, '0')}</span>
               </div>
               <div className="practice-library-card-body">
-                    {lesson.imageUrl && isSafeImageUrl(lesson.imageUrl) && <img className="assessment-card-image" src={lesson.imageUrl} alt={lesson.imageAlt || ''} width={640} height={360} loading="lazy" />}
+                {lesson.imageUrl && isSafeImageUrl(lesson.imageUrl) && <ContentImage className="assessment-card-image" src={lesson.imageUrl} alt={lesson.imageAlt || ''} width={640} height={360} loading="lazy" />}
                 <h2>{lesson.title}</h2>
                 <p className="practice-library-subject">{lesson.subjectName}</p>
                 {lesson.questionCount > 0 && <p className="practice-library-summary">{lesson.questionCount} questions{lesson.durationMinutes ? ` · ${lesson.durationMinutes} min` : ''}</p>}

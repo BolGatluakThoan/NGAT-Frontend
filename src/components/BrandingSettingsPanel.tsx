@@ -14,6 +14,7 @@ export function BrandingSettingsPanel() {
   const [notice, setNotice] = useState('')
   const [previewError, setPreviewError] = useState(false)
   const [backgroundPreviewError, setBackgroundPreviewError] = useState(false)
+  const [dashboardBackgroundPreviewError, setDashboardBackgroundPreviewError] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -57,6 +58,21 @@ export function BrandingSettingsPanel() {
     }
   }
 
+  async function handleDashboardBackgroundUpload(file: File | undefined) {
+    if (!file) return
+    setError('')
+    setDashboardBackgroundPreviewError(false)
+    setUploading(true)
+    try {
+      const dashboardWelcomeBackgroundImageUrl = await uploadBrandingImage(file)
+      setBranding((current) => ({ ...current, dashboardWelcomeBackgroundImageUrl }))
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : 'Could not upload this home background image.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSaving(true)
@@ -72,10 +88,15 @@ export function BrandingSettingsPanel() {
       setSaving(false)
       return
     }
+    if (branding.dashboardWelcomeBackgroundImageUrl && !isSafeImageUrl(branding.dashboardWelcomeBackgroundImageUrl)) {
+      setError('Use a valid HTTP(S) home background image link or upload an image.')
+      setSaving(false)
+      return
+    }
     try {
       const saved = await saveBrandingSettings(branding)
       setBranding(saved)
-      setNotice('Sign-in branding saved.')
+      setNotice('Branding settings saved.')
     } catch (saveError) {
       setError(saveError instanceof ApiRequestError ? saveError.message : 'Could not save sign-in branding.')
     } finally {
@@ -87,7 +108,7 @@ export function BrandingSettingsPanel() {
 
   return (
     <form className="admin-editor branding-editor" onSubmit={submit}>
-      <div className="admin-form-heading"><div className="admin-form-icon"><ImagePlus size={18} /></div><div><h2>Sign-in welcome</h2><p>Manage the welcome message and logo shown before sign-in.</p></div></div>
+      <div className="admin-form-heading"><div className="admin-form-icon"><ImagePlus size={18} /></div><div><h2>Branding and welcome pages</h2><p>Manage the sign-in and logged-in home page welcome content.</p></div></div>
       <label className="auth-label" htmlFor="branding-logo-type">Logo source</label>
       <select id="branding-logo-type" name="brandingLogoType" className="auth-input" value={branding.logoType} onChange={(event) => setBranding((current) => ({ ...current, logoType: event.target.value as BrandingSettings['logoType'] }))}>
         <option value="text">Text logo</option>
@@ -133,6 +154,29 @@ export function BrandingSettingsPanel() {
         {branding.welcomeBackgroundImageUrl && isSafeImageUrl(branding.welcomeBackgroundImageUrl) && (
           backgroundPreviewError ? <p className="admin-image-message" role="alert">Background preview could not be loaded.</p>
             : <img className="branding-background-preview" src={branding.welcomeBackgroundImageUrl} alt="Sign-in background preview" onError={() => setBackgroundPreviewError(true)} />
+        )}
+      </div>
+      <div className="branding-background-settings">
+        <div className="admin-form-heading"><div className="admin-form-icon"><ImagePlus size={18} /></div><div><h2>Home page after sign-in</h2><p>Customize the greeting students see after they log in.</p></div></div>
+        <label className="auth-label" htmlFor="branding-dashboard-kicker">Home welcome label</label>
+        <input id="branding-dashboard-kicker" name="brandingDashboardWelcomeKicker" className="auth-input" required maxLength={100} value={branding.dashboardWelcomeKicker} onChange={(event) => setBranding((current) => ({ ...current, dashboardWelcomeKicker: event.target.value }))} />
+        <label className="auth-label" htmlFor="branding-dashboard-title">Home welcome headline</label>
+        <input id="branding-dashboard-title" name="brandingDashboardWelcomeTitle" className="auth-input" required maxLength={200} value={branding.dashboardWelcomeTitle} onChange={(event) => setBranding((current) => ({ ...current, dashboardWelcomeTitle: event.target.value }))} />
+        <p className="auth-field-hint">Use {'{name}'} to show each student’s first name in the headline.</p>
+        <label className="auth-label" htmlFor="branding-dashboard-body">Home welcome message</label>
+        <textarea id="branding-dashboard-body" name="brandingDashboardWelcomeBody" className="admin-textarea short" required maxLength={500} value={branding.dashboardWelcomeBody} onChange={(event) => setBranding((current) => ({ ...current, dashboardWelcomeBody: event.target.value }))} />
+        <div className="branding-background-heading">
+          <div><label className="auth-label" htmlFor="branding-dashboard-background-url">Home page background image <span>(optional)</span></label><p>Shown behind the greeting after sign-in.</p></div>
+          {branding.dashboardWelcomeBackgroundImageUrl && <button className="secondary-button" type="button" onClick={() => { setDashboardBackgroundPreviewError(false); setBranding((current) => ({ ...current, dashboardWelcomeBackgroundImageUrl: null })) }}><RotateCcw size={14} /> Remove background</button>}
+        </div>
+        <input id="branding-dashboard-background-url" name="brandingDashboardBackgroundUrl" className="auth-input" type="text" inputMode="url" maxLength={2048} placeholder="https://example.com/background.jpg" value={branding.dashboardWelcomeBackgroundImageUrl ?? ''} disabled={uploading} onChange={(event) => { setDashboardBackgroundPreviewError(false); setBranding((current) => ({ ...current, dashboardWelcomeBackgroundImageUrl: event.target.value || null })) }} />
+        <label className={`admin-image-upload branding-background-upload ${uploading ? 'disabled' : ''}`}>
+          <Upload size={16} /> {uploading ? 'Uploading…' : 'Upload home background image'}
+          <input id="branding-dashboard-background-upload" name="brandingDashboardBackgroundUpload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={uploading} onChange={(event) => { void handleDashboardBackgroundUpload(event.target.files?.[0]); event.target.value = '' }} />
+        </label>
+        {branding.dashboardWelcomeBackgroundImageUrl && isSafeImageUrl(branding.dashboardWelcomeBackgroundImageUrl) && (
+          dashboardBackgroundPreviewError ? <p className="admin-image-message" role="alert">Home background preview could not be loaded.</p>
+            : <img className="branding-background-preview" src={branding.dashboardWelcomeBackgroundImageUrl} alt="Home page background preview" onError={() => setDashboardBackgroundPreviewError(true)} />
         )}
       </div>
       {error && <div className="admin-message error" role="alert">{error}</div>}

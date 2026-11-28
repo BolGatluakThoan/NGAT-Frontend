@@ -19,6 +19,7 @@ import { PaymentPage } from './pages/PaymentPage'
 import { PaymentReviewPage } from './pages/PaymentReviewPage'
 import { AboutPage } from './pages/AboutPage'
 import { AppFooter } from './components/AppFooter'
+import { ContentImage } from './components/ContentImage'
 import { getCurrentUser, logout, type AuthUser } from './services/auth'
 import { ApiRequestError } from './services/http'
 import { searchContent, syncPublishedContent, type ContentSearchResult } from './services/content'
@@ -482,7 +483,7 @@ function App() {
               {canViewNotifications && notifications.unreadCount > 0 && <span className="notification-count">{notifications.unreadCount > 99 ? '99+' : notifications.unreadCount}</span>}
             </button>
             <button className="avatar" aria-label={`Profile: ${user.displayName}`} onClick={() => setPanel(panel === 'profile' ? null : 'profile')}>
-              {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initials}
+              {user.avatarUrl ? <ContentImage src={user.avatarUrl} alt="" fallback={initials} /> : initials}
             </button>
           </div>
           {panel && (

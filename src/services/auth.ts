@@ -95,8 +95,8 @@ export async function login(identifier: string, password: string): Promise<AuthU
 
 export async function register(input: {
   displayName: string
-  email?: string
-  phone?: string
+  email: string
+  phone: string
   password: string
 }): Promise<AuthUser> {
   const response = await requestJson<AuthResponse>('/auth/register', {
