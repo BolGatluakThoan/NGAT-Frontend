@@ -569,6 +569,7 @@ button { cursor: pointer; }
   .search input { min-width: 0; }
   .welcome-row { display: block; }
   .welcome-row .primary-button { margin-top: 18px; }
+  .dashboard-welcome.has-background .primary-button { margin-top: 30px; }
   .subject-grid { grid-template-columns: 1fr; }
   .course-topic-grid, .course-sublesson-grid { grid-template-columns: 1fr; }
   .lower-grid { gap: 20px; }
