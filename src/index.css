@@ -482,7 +482,7 @@ button { cursor: pointer; }
 .auth-brand span { display: block; color: #b7b2cc; font-size: 13px; margin-top: 1px; }
 .auth-brand-wordmark { width: 52px; height: 52px; flex: 0 0 52px; display: grid; place-items: center; padding: 4px; overflow: hidden; border-radius: 50%; background: var(--ngat-gold); color: var(--ngat-navy); font-size: 14px; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
 .auth-brand-mark { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 50%; }
-.auth-brand-image { display: block; width: auto; max-width: min(120px, 30vw); height: 52px; flex: 0 1 auto; object-fit: contain; }
+.auth-brand-image { display: block; width: 52px; height: 52px; flex: 0 0 52px; border-radius: 50%; object-fit: contain; }
 .auth-brand-mark { box-shadow: 0 7px 16px rgba(11,26,46,.22); }
 .auth-intro-copy { position: relative; z-index: 1; margin: auto 0; max-width: 430px; padding: 65px 0; }
 .auth-kicker { color: #aaa1e8; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; margin: 0 0 17px; }
