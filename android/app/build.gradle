@@ -1,5 +1,34 @@
 apply plugin: 'com.android.application'
 
+def releaseSigningPropertiesPath = System.getenv('NGAT_RELEASE_SIGNING_PROPERTIES')
+def releaseSigningProperties = new Properties()
+def releaseKeystoreFile
+
+if (releaseSigningPropertiesPath) {
+    def signingPropertiesFile = file(releaseSigningPropertiesPath)
+    if (!signingPropertiesFile.isFile()) {
+        throw new GradleException("Release signing properties file not found: ${signingPropertiesFile}")
+    }
+
+    signingPropertiesFile.withInputStream { releaseSigningProperties.load(it) }
+    def requiredSigningProperties = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
+    def missingSigningProperties = requiredSigningProperties.findAll {
+        !releaseSigningProperties.getProperty(it)?.trim()
+    }
+    if (!missingSigningProperties.isEmpty()) {
+        throw new GradleException("Missing release signing properties: ${missingSigningProperties.join(', ')}")
+    }
+
+    def keystorePath = releaseSigningProperties.getProperty('storeFile').trim()
+    releaseKeystoreFile = new File(keystorePath)
+    if (!releaseKeystoreFile.isAbsolute()) {
+        releaseKeystoreFile = new File(signingPropertiesFile.parentFile, keystorePath)
+    }
+    if (!releaseKeystoreFile.isFile()) {
+        throw new GradleException("Release keystore not found: ${releaseKeystoreFile}")
+    }
+}
+
 android {
     namespace = "com.ngat.masterguide"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +36,8 @@ android {
         applicationId "com.ngat.masterguide"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.0.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,10 +45,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (releaseSigningPropertiesPath) {
+            release {
+                storeFile releaseKeystoreFile
+                storePassword releaseSigningProperties.getProperty('storePassword')
+                keyAlias releaseSigningProperties.getProperty('keyAlias')
+                keyPassword releaseSigningProperties.getProperty('keyPassword')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (releaseSigningPropertiesPath) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

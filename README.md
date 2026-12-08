@@ -21,6 +21,21 @@ npm run build
 
 The static site output is written to `dist/`.
 
+## Build a signed Android release
+
+Keep the Android keystore and its `.properties` file outside the repository. Set
+`NGAT_RELEASE_SIGNING_PROPERTIES` to the properties-file path, then build:
+
+```powershell
+$env:NGAT_RELEASE_SIGNING_PROPERTIES = 'C:\path\to\NGATMasterGuide-release-signing.properties'
+npm run android:sync
+Set-Location android
+.\gradlew.bat assembleRelease
+```
+
+The signed APK is written to `android\app\build\outputs\apk\release\app-release.apk`.
+The Android version code and version name must be increased for each update.
+
 ## Deploy on Vercel
 
 Import this repository in Vercel and use the Vite defaults:
