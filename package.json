@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "android:add": "cap add android",
-    "android:sync": "npm run build && cap sync android",
+    "android:package-offline": "node scripts/export-offline-content.mjs",
+    "android:sync": "npm run android:package-offline && npm run build && cap sync android",
     "android:open": "cap open android"
   },
   "dependencies": {

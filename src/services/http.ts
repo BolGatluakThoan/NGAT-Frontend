@@ -10,6 +10,11 @@ export class ApiRequestError extends Error {
   }
 }
 
+export function isApiTemporarilyUnavailable(error: unknown): error is ApiRequestError {
+  return error instanceof ApiRequestError
+    && (error.status === 0 || error.status === 502 || error.status === 503 || error.status === 504)
+}
+
 const defaultApiBaseUrl = Capacitor.isNativePlatform()
   ? 'https://ngat-backend.onrender.com/api/v1'
   : '/api/v1'
@@ -46,7 +51,10 @@ export async function requestJson<T>(path: string, init?: RequestInit): Promise<
       },
     })
   } catch {
-    throw new ApiRequestError('Could not reach the NGAT API. Check that the backend is running.', 0)
+    throw new ApiRequestError(
+      'Could not reach the NGAT API from this device. Check its internet connection, backend availability, and Android network configuration.',
+      0,
+    )
   }
 
   if (response.status === 204) return undefined

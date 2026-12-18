@@ -1,6 +1,7 @@
-import { requestJson } from './http'
+import { ApiRequestError, isApiTemporarilyUnavailable, requestJson } from './http'
 import type { QuizKind } from './quiz'
 import { cacheOfflineImages, getOfflineContent, getOfflineProfile, saveOfflineContent } from './offline'
+import { Capacitor } from '@capacitor/core'
 
 export type ContentSubject = {
   id: string
@@ -101,6 +102,22 @@ async function offlineBundle() {
   return bundle
 }
 
+export async function initializePackagedOfflineContent() {
+  if (!Capacitor.isNativePlatform() || await getOfflineContent()) return
+
+  const response = await fetch('/offline-content.json', { cache: 'no-store' })
+  if (response.status === 404) return
+  if (!response.ok) {
+    throw new ApiRequestError(`Could not load bundled offline course content (${response.status}).`, response.status)
+  }
+
+  const bundle = await response.json() as ContentOfflineBundle
+  if (!Array.isArray(bundle.subjects) || !Array.isArray(bundle.lessons)) {
+    throw new Error('The bundled offline course content has an invalid format.')
+  }
+  await saveOfflineContent(bundle)
+}
+
 export function cancelPublishedContentSync() {
   activeContentSyncController?.abort()
 }
@@ -145,7 +162,7 @@ export async function getContentSubjects() {
     if (!response) throw new Error('The API returned no course parts.')
     return response.subjects
   } catch (error) {
-    if (error instanceof Error && 'status' in error && error.status === 0) return (await offlineBundle()).subjects
+    if (isApiTemporarilyUnavailable(error)) return (await offlineBundle()).subjects
     throw error
   }
 }
@@ -160,7 +177,7 @@ export async function getContentSubject(id: string) {
     if (!response) throw new Error('The API returned no course part.')
     return response
   } catch (error) {
-    if (error instanceof Error && 'status' in error && error.status === 0) return getOfflineSubject(id)
+    if (isApiTemporarilyUnavailable(error)) return getOfflineSubject(id)
     throw error
   }
 }
@@ -172,7 +189,7 @@ export async function getContentQuizzes(kind: QuizKind) {
     if (!response) throw new Error('The API returned no quizzes.')
     return response.quizzes
   } catch (error) {
-    if (error instanceof Error && 'status' in error && error.status === 0) return getOfflineQuizzes(kind)
+    if (isApiTemporarilyUnavailable(error)) return getOfflineQuizzes(kind)
     throw error
   }
 }
@@ -184,7 +201,7 @@ export async function getContentLesson(id: string) {
     if (!response) throw new Error('The API returned no lesson.')
     return response.lesson
   } catch (error) {
-    if (error instanceof Error && 'status' in error && error.status === 0) return getOfflineLesson(id)
+    if (isApiTemporarilyUnavailable(error)) return getOfflineLesson(id)
     throw error
   }
 }
@@ -196,7 +213,7 @@ export async function searchContent(query: string) {
     if (!response) throw new Error('The API returned no search results.')
     return response.results
   } catch (error) {
-    if (error instanceof Error && 'status' in error && error.status === 0) return searchOfflineContent(query)
+    if (isApiTemporarilyUnavailable(error)) return searchOfflineContent(query)
     throw error
   }
 }

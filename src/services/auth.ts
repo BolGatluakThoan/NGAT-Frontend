@@ -1,6 +1,6 @@
-import { ApiRequestError, apiUrl, requestJson } from './http'
+import { ApiRequestError, apiUrl, isApiTemporarilyUnavailable, requestJson } from './http'
 import { clearOfflineProfile, getOfflineProfile, saveOfflineProfile } from './offline'
-import { cancelPublishedContentSync } from './content'
+import { cancelPublishedContentSync, initializePackagedOfflineContent } from './content'
 
 export type AuthUser = {
   id: string
@@ -39,6 +39,12 @@ async function rememberOfflineUser(user: AuthUser) {
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
   try {
+    await initializePackagedOfflineContent()
+  } catch (error) {
+    console.error('Could not initialize bundled offline course content:', error)
+  }
+
+  try {
     const response = await requestJson<CurrentUserResponse>('/auth/me')
     if (!response) throw new ApiRequestError('The API returned an empty user response.', 502)
     if (!response.user) {
@@ -57,7 +63,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
       }
       return null
     }
-    if (error instanceof ApiRequestError && error.status === 0) {
+    if (isApiTemporarilyUnavailable(error)) {
       try {
         const profile = await getOfflineProfile()
         if (profile) {

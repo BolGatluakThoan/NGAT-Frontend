@@ -283,6 +283,35 @@ function App() {
   }, [online, session.status, activeUserRole, activeUserAccessStatus, activeUser?.id, handleExpiredStudentSession])
 
   useEffect(() => {
+    if (!online || session.status !== 'authenticated' || session.user.role !== 'student') return
+
+    let active = true
+    const refresh = async () => {
+      try {
+        await syncStudentData(session.user.id, session.user.role)
+        if (session.user.accessStatus === 'free' || session.user.accessStatus === 'paid') {
+          await syncPublishedContent()
+        }
+      } catch (error) {
+        if (active) console.error('Could not refresh online study data:', error)
+      }
+    }
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') void refresh()
+    }
+    const interval = window.setInterval(() => { void refresh() }, 15 * 60 * 1000)
+    window.addEventListener('focus', refreshWhenVisible)
+    document.addEventListener('visibilitychange', refreshWhenVisible)
+
+    return () => {
+      active = false
+      window.clearInterval(interval)
+      window.removeEventListener('focus', refreshWhenVisible)
+      document.removeEventListener('visibilitychange', refreshWhenVisible)
+    }
+  }, [online, session])
+
+  useEffect(() => {
     if (!online || activeUserRole !== 'student' || !activeUser?.id) return
     const userId = activeUser.id
     const unsubscribe = subscribeToPendingStudentData(userId, () => {

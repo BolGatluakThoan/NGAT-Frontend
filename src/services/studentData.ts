@@ -1,4 +1,4 @@
-import { ApiRequestError, requestJson } from './http'
+import { ApiRequestError, isApiTemporarilyUnavailable, requestJson } from './http'
 import {
   getOfflineStudentData,
   mutateOfflineStudentData,
@@ -107,7 +107,7 @@ export async function getStudentData(
     if (!remote) throw new ApiRequestError('The API returned no student data.', 502)
     return await mergeWithRemote(userId, remote)
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 0) {
+    if (isApiTemporarilyUnavailable(error)) {
       return {
         activities: local.activities,
         attempts: local.attempts,

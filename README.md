@@ -23,6 +23,16 @@ The static site output is written to `dist/`.
 
 ## Build a signed Android release
 
+`android:sync` exports all published lesson text and course images from the
+database into the APK, regardless of the guest-access setting. Quiz questions
+and answers are deliberately excluded; students download those after signing
+in, so the APK does not contain assessment answers. This export requires the
+backend's `DATABASE_URL` to point to the current database. Keep the frontend
+and backend checkouts side-by-side, or set `NGAT_BACKEND_DIR` to the backend
+directory. The admin guest-access setting is not changed. After registration
+or sign-in online, the app syncs account-authorized content and saves study
+activity for later offline use.
+
 Keep the Android keystore and its `.properties` file outside the repository. Set
 `NGAT_RELEASE_SIGNING_PROPERTIES` to the properties-file path, then build:
 
